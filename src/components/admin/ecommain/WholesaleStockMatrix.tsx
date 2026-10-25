@@ -10,7 +10,7 @@ type Segment = "customer" | "retailer" | "distributor";
 export function WholesaleStockMatrix() {
   const [segment, setSegment] = useState<Segment>("customer");
   const [search, setSearch] = useState("");
-  const { data, isLoading } = useQuery({ queryKey: ["ecommain-wholesale-master"], queryFn: () => adminListProductMaster({ page: 1, pageSize: 250, includeArchived: false }) });
+  const { data, isLoading } = useQuery({ queryKey: ["ecommain-wholesale-master"], queryFn: () => adminListProductMaster({ data: { page: 0, pageSize: 50 } }) as Promise<unknown> });
   const families = ((data as any)?.families ?? (data as any)?.data ?? data ?? []) as any[];
   const rows = useMemo(() => families.flatMap((family:any) => (family.variants ?? []).map((variant:any) => ({ family, variant }))).filter(({family,variant}:any) => `${family.name} ${variant.sku}`.toLowerCase().includes(search.toLowerCase())), [families, search]);
   const price = (v:any) => segment === "customer" ? v.price : segment === "retailer" ? v.retailer_price : v.distributor_price;
