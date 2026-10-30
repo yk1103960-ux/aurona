@@ -2453,6 +2453,23 @@ function BulkPriceByOption({
     return values;
   }, [rows, activeKey]);
 
+  const [priceFilters, setPriceFilters] = useState<Record<string, string>>({});
+  const filteredRows = rows.filter((row) =>
+    optionKeys.every((key) => {
+      if (key === activeKey) return true;
+      const wanted = priceFilters[key];
+      return !wanted || wanted === "__all" || row.attributes?.[key] === wanted;
+    }),
+  );
+  const filterValues = (key: string) => {
+    const list: string[] = [];
+    for (const row of rows) {
+      const value = row.attributes?.[key];
+      if (value && !list.includes(value)) list.push(value);
+    }
+    return list;
+  };
+
   const optionLabel = (key: string) =>
     key
       .replaceAll("_", " ")
@@ -2478,7 +2495,7 @@ function BulkPriceByOption({
   };
 
   const applyGroup = (group: string) => {
-    const matching = rows.filter((row) => row.attributes?.[activeKey] === group);
+    const matching = filteredRows.filter((row) => row.attributes?.[activeKey] === group);
     if (!matching.length) {
       toast.error("No variations match that option.");
       return;
@@ -2573,6 +2590,26 @@ function BulkPriceByOption({
         </label>
       </div>
 
+      {optionKeys.filter((key) => key !== activeKey).length > 0 && (
+        <div className="mb-3 flex flex-wrap items-end gap-3">
+          {optionKeys.filter((key) => key !== activeKey).map((key) => (
+            <label key={key} className="flex flex-col gap-1 text-xs font-medium text-slate-600">
+              Filter: {optionLabel(key)}
+              <select
+                className="h-9 rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-900"
+                value={priceFilters[key] ?? "__all"}
+                onChange={(event) => setPriceFilters((current) => ({ ...current, [key]: event.target.value }))}
+              >
+                <option value="__all">All</option>
+                {filterValues(key).map((value) => (
+                  <option key={value} value={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+          <span className="pb-2 text-xs text-slate-500">{filteredRows.length} matching SKU{filteredRows.length === 1 ? "" : "s"}</span>
+        </div>
+      )}
       <div className="scrollbar-visible w-full min-w-0 overflow-x-auto overscroll-x-contain" tabIndex={0} role="region" aria-label={`${label} bulk pricing table`}>
         <table className="w-full min-w-[720px] table-fixed border-collapse text-sm">
           <colgroup>
@@ -2593,7 +2630,7 @@ function BulkPriceByOption({
           </thead>
           <tbody>
             {groupValues.map((group) => {
-              const count = rows.filter((row) => row.attributes?.[activeKey] === group).length;
+              const count = filteredRows.filter((row) => row.attributes?.[activeKey] === group).length;
               return (
                 <tr key={group} className="border-t border-slate-200 bg-white">
                   <Td className="px-2">
