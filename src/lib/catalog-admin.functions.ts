@@ -174,7 +174,7 @@ const VariantInput = z.object({
   is_active: z.boolean(),
   sort_order: z.number().int().min(0),
   low_stock_threshold: z.number().int().min(0).default(10),
-  barcode: z.string().trim().max(120).default(""),
+  barcode: z.string().trim().max(120).nullish().transform((value) => value ?? ""),
   available_customer: z.boolean().default(true),
   available_retailer: z.boolean().default(true),
   available_distributor: z.boolean().default(true),
