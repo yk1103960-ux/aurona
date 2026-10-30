@@ -178,8 +178,8 @@ export function variationIssues(row: Variant, rows: Variant[], axes: Axis[]): st
   if (rows.some((other) => other.id !== row.id && other.sku.trim().toUpperCase() === sku))
     issues.push("This SKU is already used in this product. Choose a unique SKU.");
   if (
-    row.barcode.trim() &&
-    rows.some((other) => other.id !== row.id && other.barcode?.trim() === row.barcode.trim())
+    (row.barcode ?? "").trim() &&
+    rows.some((other) => other.id !== row.id && other.barcode?.trim() === (row.barcode ?? "").trim())
   )
     issues.push("This barcode is already used in this product.");
   for (const key of [
