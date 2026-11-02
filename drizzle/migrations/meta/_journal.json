@@ -127,6 +127,13 @@
       "when": 1792201271328,
       "tag": "0017_independent_segment_measurements_and_commission_configurations",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1793642553941,
+      "tag": "0018_customer_wise_commission_scope",
+      "breakpoints": true
     }
   ]
 }
