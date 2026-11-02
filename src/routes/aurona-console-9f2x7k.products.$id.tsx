@@ -1161,6 +1161,15 @@ function VariantProgramCommissions({ productId, productSku }: { productId: strin
       return data ?? [];
     },
   });
+  const customersQuery = useQuery({
+    queryKey: ["commission-customers"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles")
+        .select("id,full_name,business_name,phone").order("full_name").limit(1000);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const programs = programsQuery.data ?? [];
   const program = programs.find(item => item.id === selectedProgramId)
     ?? programs.find(item => /affiliate marketing/i.test(item.name)) ?? programs[0];
@@ -1184,14 +1193,27 @@ function VariantProgramCommissions({ productId, productSku }: { productId: strin
           </TabsList>
         </Tabs>
         {buyerType === "customer" && (
-          <label className="flex max-w-xs flex-col gap-2 text-sm font-medium text-foreground">
-            Customer Role
-            <select aria-label="Customer role" className="h-10 rounded-md border border-input bg-background px-3 text-sm"
-              value={customerRole} onChange={event => setCustomerRole(event.target.value)}>
-              {["customer", "retailer", "distributor", "staff", "admin"].map(role =>
-                <option key={role} value={role}>{role.charAt(0).toUpperCase() + role.slice(1)}</option>)}
-            </select>
-          </label>
+          <div className="flex flex-wrap gap-4">
+            <label className="flex max-w-xs flex-col gap-2 text-sm font-medium text-foreground">
+              Customer Role
+              <select aria-label="Customer role" className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                value={customerRole.startsWith("user:") ? "" : customerRole} onChange={event => setCustomerRole(event.target.value)}>
+                {customerRole.startsWith("user:") && <option value="">— Individual customer —</option>}
+                {["customer", "retailer", "distributor", "staff", "admin"].map(role =>
+                  <option key={role} value={role}>{role.charAt(0).toUpperCase() + role.slice(1)}</option>)}
+              </select>
+            </label>
+            <label className="flex min-w-64 flex-col gap-2 text-sm font-medium text-foreground">
+              Individual Customer (overrides role)
+              <select aria-label="Individual customer" className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                value={customerRole.startsWith("user:") ? customerRole : ""}
+                onChange={event => setCustomerRole(event.target.value || "customer")}>
+                <option value="">All customers (use role)</option>
+                {(customersQuery.data ?? []).map(c =>
+                  <option key={c.id} value={`user:${c.id}`}>{c.full_name || c.business_name || c.phone || c.id.slice(0, 8)}{c.phone ? ` · ${c.phone}` : ""}</option>)}
+              </select>
+            </label>
+          </div>
         )}
         {programsQuery.isError ? <div role="alert" className="text-sm text-destructive">Could not load affiliate programs.</div>
           : programsQuery.isLoading ? <div className="text-sm text-muted-foreground">Loading programs…</div>
