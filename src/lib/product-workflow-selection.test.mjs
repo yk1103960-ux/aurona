@@ -41,3 +41,12 @@ for (const [buyer, expected] of [["customer", 5], ["retailer", 6], ["distributor
     if (buyer !== "customer") assert.equal(scopedCommissionRule({ scoped_rules: {} }, buyer, "customer"), undefined);
   });
 }
+import { resolveCustomerCommission } from "./product-workflow-selection.ts";
+test("individual customer commission overrides role and default only for that customer", () => {
+  const row = { commission_value: 5, scoped_rules: { "customer:user:abc": { commission_value: 12 }, "customer:staff": { commission_value: 7 }, "retailer:retailer": { commission_value: 6 } } };
+  assert.deepEqual(resolveCustomerCommission(row, "customer", "staff", "abc"), { commission_value: 12 });
+  assert.deepEqual(resolveCustomerCommission(row, "customer", "staff", "xyz"), { commission_value: 7 });
+  assert.equal(resolveCustomerCommission(row, "customer", "customer", "xyz"), row);
+  assert.deepEqual(resolveCustomerCommission(row, "retailer", "customer", "abc"), { commission_value: 6 });
+  assert.equal(resolveCustomerCommission(row, "distributor", "customer", "abc"), undefined);
+});
