@@ -3875,6 +3875,7 @@ function SegmentPriceTable({
                 <Th>Discount %</Th>
                 <Th>Price</Th>
                 <Th>Stock</Th>
+                <Th>Pack Size</Th>
                 <Th>Actions</Th>
               </tr>
             </thead>
