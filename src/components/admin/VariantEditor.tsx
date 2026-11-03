@@ -2618,11 +2618,11 @@ function BulkPriceByOption({
       <div className="scrollbar-visible w-full min-w-0 overflow-x-auto overscroll-x-contain" tabIndex={0} role="region" aria-label={`${label} bulk pricing table`}>
         <table className="w-full min-w-[720px] table-fixed border-collapse text-sm">
           <colgroup>
-            <col className="w-[17%]" />
+            <col className="w-[14%]" />
             {fields.map((field) => (
-              <col key={field.key} className="w-[11%]" />
+              <col key={field.key} className="w-[10%]" />
             ))}
-            <col className="w-[28%]" />
+            <col className="w-[26%]" />
           </colgroup>
           <thead className="sticky top-0 z-30 bg-white shadow-sm">
             <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
@@ -2648,10 +2648,10 @@ function BulkPriceByOption({
                     <Td key={field.key} className="px-2">
                       <Input
                         type="number"
-                        min="0"
-                        step={field.key === "stock" ? "1" : "0.01"}
+                        min={field.key === "moq" ? "1" : "0"}
+                        step={field.key === "stock" || field.key === "moq" ? "1" : "0.01"}
                         className="h-9 w-full min-w-0 px-2 text-xs"
-                        inputMode={field.key === "stock" ? "numeric" : "decimal"}
+                        inputMode={field.key === "stock" || field.key === "moq" ? "numeric" : "decimal"}
                         placeholder={field.placeholder}
                         value={drafts[group]?.[field.key] ?? ""}
                         onChange={(event) => setDraft(group, field.key, event.target.value)}
@@ -3676,7 +3676,7 @@ function Th({ children, className, ...props }: React.ThHTMLAttributes<HTMLTableC
 }
 
 function Td({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <td className={`align-top px-3 py-3 ${className ?? ""}`}>{children}</td>;
+  return <td className={`align-middle px-3 py-3 ${className ?? ""}`}>{children}</td>;
 }
 
 /** Frozen first two columns (Variation + SKU) for wide admin tables. */
