@@ -79,9 +79,12 @@ export function useVariantSegment(): "customer" | "retailer" | "distributor" {
 
 export type VisiblePrice = { sku: string; mrp: number | null; price: number | null; role: PricingRole };
 
-export const visiblePricesQuery = (skus: string[]) =>
+// The role is part of the cache key: without it, a guest/customer browsing
+// session leaves customer prices cached, and a retailer who then signs in
+// keeps seeing those customer values until the cache expires.
+export const visiblePricesQuery = (skus: string[], role: PricingRole = "guest", status = "anon") =>
   queryOptions({
-    queryKey: ["visible-prices", [...skus].sort().join(",")],
+    queryKey: ["visible-prices", role, status, [...skus].sort().join(",")],
     enabled: skus.length > 0,
     staleTime: 60 * 1000,
     queryFn: async (): Promise<Record<string, VisiblePrice>> => {
@@ -95,7 +98,8 @@ export const visiblePricesQuery = (skus: string[]) =>
   });
 
 export function useVisiblePrices(skus: string[]) {
-  return useQuery(visiblePricesQuery(skus));
+  const { role, status } = useMyRole();
+  return useQuery(visiblePricesQuery(skus, role, status));
 }
 
 export type VisibleInventory = {
@@ -107,9 +111,9 @@ export type VisibleInventory = {
   role: PricingRole;
 };
 
-export const visibleInventoryQuery = (skus: string[]) =>
+export const visibleInventoryQuery = (skus: string[], role: PricingRole = "guest", status = "anon") =>
   queryOptions({
-    queryKey: ["visible-inventory", [...skus].sort().join(",")],
+    queryKey: ["visible-inventory", role, status, [...skus].sort().join(",")],
     enabled: skus.length > 0,
     staleTime: 30 * 1000,
     queryFn: async (): Promise<Record<string, VisibleInventory>> => {
@@ -123,5 +127,6 @@ export const visibleInventoryQuery = (skus: string[]) =>
   });
 
 export function useVisibleInventory(skus: string[]) {
-  return useQuery(visibleInventoryQuery(skus));
+  const { role, status } = useMyRole();
+  return useQuery(visibleInventoryQuery(skus, role, status));
 }
