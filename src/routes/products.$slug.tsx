@@ -161,7 +161,9 @@ function FamilyPDP({ family, initialSku }: { family: ProductFamily; initialSku?:
   useProductReferralClick(productId);
 
   const role = useMyRole();
-  const { data: priceMap } = useVisiblePrices([variant.sku]);
+  // Prices for every variant, so the All Variations table also shows the
+  // shopper's own segment prices instead of raw customer values.
+  const { data: priceMap } = useVisiblePrices(skus);
   const { data: inventoryMap } = useVisibleInventory([variant.sku]);
   const rp = priceMap?.[variant.sku];
   const inventory = inventoryMap?.[variant.sku];
@@ -341,7 +343,7 @@ function FamilyPDP({ family, initialSku }: { family: ProductFamily; initialSku?:
                 <span className="ml-1">({family.review_count} reviews)</span>
               </div>
               <span className={cn("font-semibold", inStock ? "text-success" : "text-destructive")}>
-                {inStock ? `${variant.stock} available` : "Out of stock"}
+                {inStock ? `${availableStock} available` : "Out of stock"}
               </span>
               <button className="inline-flex items-center gap-1 hover:text-foreground">
                 <MessageCircle className="h-3.5 w-3.5" /> Product enquiry
@@ -567,18 +569,23 @@ function FamilyPDP({ family, initialSku }: { family: ProductFamily; initialSku?:
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {family.variants.map((v) => (
-                    <tr key={v.id} className={cn(v.sku === variant.sku && "bg-surface/60")}>
-                      <td className="px-3 py-2 font-mono text-xs">{v.sku}</td>
-                      {family.axes.map((a) => (
-                        <td key={a.axis_key} className="px-3 py-2">
-                          {v.attributes[a.axis_key] ?? "—"}
+                  {family.variants.map((v) => {
+                    const rowPrice = priceMap?.[v.sku];
+                    return (
+                      <tr key={v.id} className={cn(v.sku === variant.sku && "bg-surface/60")}>
+                        <td className="px-3 py-2 font-mono text-xs">{v.sku}</td>
+                        {family.axes.map((a) => (
+                          <td key={a.axis_key} className="px-3 py-2">
+                            {v.attributes[a.axis_key] ?? "—"}
+                          </td>
+                        ))}
+                        <td className="px-3 py-2 text-right text-muted-foreground line-through">
+                          {inr(rowPrice?.mrp ?? v.mrp)}
                         </td>
-                      ))}
-                      <td className="px-3 py-2 text-right text-muted-foreground line-through">{inr(v.mrp)}</td>
-                      <td className="px-3 py-2 text-right font-semibold">{inr(v.price)}</td>
-                    </tr>
-                  ))}
+                        <td className="px-3 py-2 text-right font-semibold">{inr(rowPrice?.price ?? v.price)}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

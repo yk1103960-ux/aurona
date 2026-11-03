@@ -2417,6 +2417,7 @@ function BulkPriceByOption({
   segment: PriceSegment;
 }) {
   const { label, mrpKey, priceKey, stockKey, packSizeKey } = SEGMENT_PRICE_FIELDS[segment];
+  const moqKey = BUYER_MOQ_FIELDS[segment];
 
   const optionKeys = React.useMemo(() => {
     const keys: string[] = [];
@@ -2432,7 +2433,7 @@ function BulkPriceByOption({
   const defaultGroupKey = optionKeys.find((key) => /watt/i.test(key)) ?? optionKeys[0] ?? "";
   const [groupKey, setGroupKey] = useState(defaultGroupKey);
   const [drafts, setDrafts] = useState<
-    Record<string, Partial<Record<"mrp" | "discount" | "price" | "stock" | "pack_size", string>>>
+    Record<string, Partial<Record<"mrp" | "discount" | "price" | "stock" | "pack_size" | "moq", string>>>
   >({});
 
   useEffect(() => {
@@ -2477,7 +2478,7 @@ function BulkPriceByOption({
 
   const setDraft = (
     group: string,
-    field: "mrp" | "discount" | "price" | "stock" | "pack_size",
+    field: "mrp" | "discount" | "price" | "stock" | "pack_size" | "moq",
     value: string,
   ) =>
     setDrafts((current) => ({
@@ -2508,8 +2509,10 @@ function BulkPriceByOption({
       const price = parseOptional(draft.price, `${label} price`);
       const stock = parseOptional(draft.stock, "stock", true);
       const packSize = parseOptional(draft.pack_size, "pack size");
+      const moq = parseOptional(draft.moq, "MOQ", true);
+      if (moq !== null && moq < 1) throw new Error("MOQ must be at least 1.");
 
-      if ([mrp, discount, price, stock, packSize].every((value) => value === null)) {
+      if ([mrp, discount, price, stock, packSize, moq].every((value) => value === null)) {
         toast.error(`Enter at least one value for ${group}.`);
         return;
       }
@@ -2538,6 +2541,7 @@ function BulkPriceByOption({
 
         if (stock !== null) patch[stockKey] = stock;
         if (packSize !== null) patch[packSizeKey] = packSize;
+        if (moq !== null) patch[moqKey] = moq;
         updateRow(row.id, patch as Partial<Variant>);
       }
 
@@ -2552,7 +2556,7 @@ function BulkPriceByOption({
   if (!optionKeys.length || !activeKey || !groupValues.length) return null;
 
   const fields: Array<{
-    key: "mrp" | "discount" | "price" | "stock" | "pack_size";
+    key: "mrp" | "discount" | "price" | "stock" | "pack_size" | "moq";
     label: string;
     placeholder: string;
   }> = [
@@ -2561,6 +2565,7 @@ function BulkPriceByOption({
     { key: "price", label, placeholder: `${label} price` },
     { key: "stock", label: "Stock", placeholder: "Stock" },
     { key: "pack_size", label: "Pack", placeholder: "Pack size" },
+    { key: "moq", label: "MOQ", placeholder: "MOQ (PCs)" },
   ];
 
   return (
@@ -2613,11 +2618,11 @@ function BulkPriceByOption({
       <div className="scrollbar-visible w-full min-w-0 overflow-x-auto overscroll-x-contain" tabIndex={0} role="region" aria-label={`${label} bulk pricing table`}>
         <table className="w-full min-w-[720px] table-fixed border-collapse text-sm">
           <colgroup>
-            <col className="w-[17%]" />
+            <col className="w-[14%]" />
             {fields.map((field) => (
-              <col key={field.key} className="w-[11%]" />
+              <col key={field.key} className="w-[10%]" />
             ))}
-            <col className="w-[28%]" />
+            <col className="w-[26%]" />
           </colgroup>
           <thead className="sticky top-0 z-30 bg-white shadow-sm">
             <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
@@ -2643,10 +2648,10 @@ function BulkPriceByOption({
                     <Td key={field.key} className="px-2">
                       <Input
                         type="number"
-                        min="0"
-                        step={field.key === "stock" ? "1" : "0.01"}
+                        min={field.key === "moq" ? "1" : "0"}
+                        step={field.key === "stock" || field.key === "moq" ? "1" : "0.01"}
                         className="h-9 w-full min-w-0 px-2 text-xs"
-                        inputMode={field.key === "stock" ? "numeric" : "decimal"}
+                        inputMode={field.key === "stock" || field.key === "moq" ? "numeric" : "decimal"}
                         placeholder={field.placeholder}
                         value={drafts[group]?.[field.key] ?? ""}
                         onChange={(event) => setDraft(group, field.key, event.target.value)}
@@ -3671,7 +3676,7 @@ function Th({ children, className, ...props }: React.ThHTMLAttributes<HTMLTableC
 }
 
 function Td({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <td className={`align-top px-3 py-3 ${className ?? ""}`}>{children}</td>;
+  return <td className={`align-middle px-3 py-3 ${className ?? ""}`}>{children}</td>;
 }
 
 /** Frozen first two columns (Variation + SKU) for wide admin tables. */
@@ -3743,8 +3748,18 @@ function SegmentPriceTable({
   editRow: (row: Variant) => void;
   removeRow: (row: Variant) => void;
 }) {
-  const { label, mrpKey, priceKey, stockKey } = SEGMENT_PRICE_FIELDS[segment];
+  const { label, mrpKey, priceKey, stockKey, packSizeKey } = SEGMENT_PRICE_FIELDS[segment];
   const moqKey = BUYER_MOQ_FIELDS[segment];
+
+  const changePackSize = (row: Variant, raw: string) => {
+    if (raw === "") {
+      updateRow(row.id, { [packSizeKey]: null } as Partial<Variant>);
+      return;
+    }
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < 1) return;
+    updateRow(row.id, { [packSizeKey]: value } as Partial<Variant>);
+  };
 
   const effectiveMrp = (row: Variant) => Number((row[mrpKey] as number | null) ?? 0);
 
@@ -3860,6 +3875,7 @@ function SegmentPriceTable({
                 <Th>Discount %</Th>
                 <Th>Price</Th>
                 <Th>Stock</Th>
+                <Th>Pack Size</Th>
                 <Th>Actions</Th>
               </tr>
             </thead>
@@ -3983,6 +3999,26 @@ function SegmentPriceTable({
                           visible={hasRowsBelow}
                           title="Copy stock to all rows below"
                           onClick={() => copyDown(index, (source) => ({ [stockKey]: source[stockKey] }) as Partial<Variant>)}
+                        />
+                      </div>
+                    </Td>
+                    <Td>
+                      <div className="flex min-w-[92px] items-center gap-1">
+                        <Input
+                          type="number"
+                          min="1"
+                          step="1"
+                          inputMode="numeric"
+                          aria-label={`${label} pack size for ${row.sku}`}
+                          value={(row[packSizeKey] as number | null) ?? ""}
+                          placeholder="1"
+                          onChange={(event) => changePackSize(row, event.target.value)}
+                          className="h-9 w-[60px] min-w-[60px] px-2 text-xs"
+                        />
+                        <CopyButton
+                          visible={hasRowsBelow}
+                          title="Copy pack size to all rows below"
+                          onClick={() => copyDown(index, (source) => ({ [packSizeKey]: source[packSizeKey] }) as Partial<Variant>)}
                         />
                       </div>
                     </Td>
