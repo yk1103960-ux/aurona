@@ -2417,6 +2417,7 @@ function BulkPriceByOption({
   segment: PriceSegment;
 }) {
   const { label, mrpKey, priceKey, stockKey, packSizeKey } = SEGMENT_PRICE_FIELDS[segment];
+  const moqKey = BUYER_MOQ_FIELDS[segment];
 
   const optionKeys = React.useMemo(() => {
     const keys: string[] = [];
@@ -2432,7 +2433,7 @@ function BulkPriceByOption({
   const defaultGroupKey = optionKeys.find((key) => /watt/i.test(key)) ?? optionKeys[0] ?? "";
   const [groupKey, setGroupKey] = useState(defaultGroupKey);
   const [drafts, setDrafts] = useState<
-    Record<string, Partial<Record<"mrp" | "discount" | "price" | "stock" | "pack_size", string>>>
+    Record<string, Partial<Record<"mrp" | "discount" | "price" | "stock" | "pack_size" | "moq", string>>>
   >({});
 
   useEffect(() => {
@@ -2477,7 +2478,7 @@ function BulkPriceByOption({
 
   const setDraft = (
     group: string,
-    field: "mrp" | "discount" | "price" | "stock" | "pack_size",
+    field: "mrp" | "discount" | "price" | "stock" | "pack_size" | "moq",
     value: string,
   ) =>
     setDrafts((current) => ({
