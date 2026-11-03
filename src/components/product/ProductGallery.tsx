@@ -25,8 +25,7 @@ export function ProductGallery({
     return images
       .filter((i) => !!i.image_url)
       .slice()
-      .sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order)
-      .slice(0, 6);
+      .sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order);
   }, [images]);
   const hasReal = slides.length > 0;
   const count = hasReal ? slides.length : 5; // 5 fallback thumbs from generated tile
