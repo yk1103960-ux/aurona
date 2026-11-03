@@ -2509,8 +2509,10 @@ function BulkPriceByOption({
       const price = parseOptional(draft.price, `${label} price`);
       const stock = parseOptional(draft.stock, "stock", true);
       const packSize = parseOptional(draft.pack_size, "pack size");
+      const moq = parseOptional(draft.moq, "MOQ", true);
+      if (moq !== null && moq < 1) throw new Error("MOQ must be at least 1.");
 
-      if ([mrp, discount, price, stock, packSize].every((value) => value === null)) {
+      if ([mrp, discount, price, stock, packSize, moq].every((value) => value === null)) {
         toast.error(`Enter at least one value for ${group}.`);
         return;
       }
@@ -2539,6 +2541,7 @@ function BulkPriceByOption({
 
         if (stock !== null) patch[stockKey] = stock;
         if (packSize !== null) patch[packSizeKey] = packSize;
+        if (moq !== null) patch[moqKey] = moq;
         updateRow(row.id, patch as Partial<Variant>);
       }
 
@@ -2553,7 +2556,7 @@ function BulkPriceByOption({
   if (!optionKeys.length || !activeKey || !groupValues.length) return null;
 
   const fields: Array<{
-    key: "mrp" | "discount" | "price" | "stock" | "pack_size";
+    key: "mrp" | "discount" | "price" | "stock" | "pack_size" | "moq";
     label: string;
     placeholder: string;
   }> = [
@@ -2562,6 +2565,7 @@ function BulkPriceByOption({
     { key: "price", label, placeholder: `${label} price` },
     { key: "stock", label: "Stock", placeholder: "Stock" },
     { key: "pack_size", label: "Pack", placeholder: "Pack size" },
+    { key: "moq", label: "MOQ", placeholder: "MOQ (PCs)" },
   ];
 
   return (
