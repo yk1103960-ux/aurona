@@ -3748,8 +3748,18 @@ function SegmentPriceTable({
   editRow: (row: Variant) => void;
   removeRow: (row: Variant) => void;
 }) {
-  const { label, mrpKey, priceKey, stockKey } = SEGMENT_PRICE_FIELDS[segment];
+  const { label, mrpKey, priceKey, stockKey, packSizeKey } = SEGMENT_PRICE_FIELDS[segment];
   const moqKey = BUYER_MOQ_FIELDS[segment];
+
+  const changePackSize = (row: Variant, raw: string) => {
+    if (raw === "") {
+      updateRow(row.id, { [packSizeKey]: null } as Partial<Variant>);
+      return;
+    }
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < 1) return;
+    updateRow(row.id, { [packSizeKey]: value } as Partial<Variant>);
+  };
 
   const effectiveMrp = (row: Variant) => Number((row[mrpKey] as number | null) ?? 0);
 
