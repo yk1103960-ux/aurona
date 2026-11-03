@@ -569,18 +569,23 @@ function FamilyPDP({ family, initialSku }: { family: ProductFamily; initialSku?:
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {family.variants.map((v) => (
-                    <tr key={v.id} className={cn(v.sku === variant.sku && "bg-surface/60")}>
-                      <td className="px-3 py-2 font-mono text-xs">{v.sku}</td>
-                      {family.axes.map((a) => (
-                        <td key={a.axis_key} className="px-3 py-2">
-                          {v.attributes[a.axis_key] ?? "—"}
+                  {family.variants.map((v) => {
+                    const rowPrice = priceMap?.[v.sku];
+                    return (
+                      <tr key={v.id} className={cn(v.sku === variant.sku && "bg-surface/60")}>
+                        <td className="px-3 py-2 font-mono text-xs">{v.sku}</td>
+                        {family.axes.map((a) => (
+                          <td key={a.axis_key} className="px-3 py-2">
+                            {v.attributes[a.axis_key] ?? "—"}
+                          </td>
+                        ))}
+                        <td className="px-3 py-2 text-right text-muted-foreground line-through">
+                          {inr(rowPrice?.mrp ?? v.mrp)}
                         </td>
-                      ))}
-                      <td className="px-3 py-2 text-right text-muted-foreground line-through">{inr(v.mrp)}</td>
-                      <td className="px-3 py-2 text-right font-semibold">{inr(v.price)}</td>
-                    </tr>
-                  ))}
+                        <td className="px-3 py-2 text-right font-semibold">{inr(rowPrice?.price ?? v.price)}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
