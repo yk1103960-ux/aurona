@@ -4003,6 +4003,26 @@ function SegmentPriceTable({
                       </div>
                     </Td>
                     <Td>
+                      <div className="flex min-w-[92px] items-center gap-1">
+                        <Input
+                          type="number"
+                          min="1"
+                          step="1"
+                          inputMode="numeric"
+                          aria-label={`${label} pack size for ${row.sku}`}
+                          value={(row[packSizeKey] as number | null) ?? ""}
+                          placeholder="1"
+                          onChange={(event) => changePackSize(row, event.target.value)}
+                          className="h-9 w-[60px] min-w-[60px] px-2 text-xs"
+                        />
+                        <CopyButton
+                          visible={hasRowsBelow}
+                          title="Copy pack size to all rows below"
+                          onClick={() => copyDown(index, (source) => ({ [packSizeKey]: source[packSizeKey] }) as Partial<Variant>)}
+                        />
+                      </div>
+                    </Td>
+                    <Td>
                       <div className="flex min-w-[150px] items-center gap-2">
                         <Button type="button" size="sm" variant="outline" onClick={() => editRow(row)}>
                           <Pencil className="h-4 w-4" /> Edit
