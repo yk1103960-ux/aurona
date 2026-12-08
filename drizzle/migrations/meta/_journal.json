@@ -134,6 +134,13 @@
       "when": 1793642553941,
       "tag": "0018_customer_wise_commission_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796698948716,
+      "tag": "0019_tighten_public_form_and_settings_policies",
+      "breakpoints": true
     }
   ]
 }
